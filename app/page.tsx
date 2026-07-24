@@ -33,7 +33,13 @@ export default function Home() {
   const [isAfterDragging, setIsAfterDragging] = useState(false);
 
   // Sensitivity state (1 - 100)
-  const [sensitivity, setSensitivity] = useState<number>(50);
+  const [sensitivity, setSensitivity] = useState<number>(20);
+
+  // Comparison performance timing duration
+  const [diffDuration, setDiffDuration] = useState<number | null>(null);
+
+  // Comparison error state
+  const [error, setError] = useState<string | null>(null);
 
   // Canvas Refs
   const beforeCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -122,6 +128,8 @@ export default function Home() {
     setBeforeDimensions(null);
     setAfterImage(null);
     setAfterDimensions(null);
+    setDiffDuration(null);
+    setError(null);
 
     // Clear canvases
     const beforeCtx = beforeCanvasRef.current?.getContext("2d");
@@ -185,9 +193,29 @@ export default function Home() {
     if (!bothImagesLoaded || !isCvLoaded || comparing) return;
 
     setComparing(true);
+    setError(null);
 
-    // Run in a setTimeout to let the UI update and show "Comparing..." spinner
+    // Run in a setTimeout with 0ms delay to yield to the main thread
+    // and let React paint the "Comparing..." button loading state
     setTimeout(() => {
+      // PERFORMANCE_TIMER_START
+      const startTime = performance.now();
+
+      let srcBefore: any = null;
+      let srcAfter: any = null;
+      let resizedBefore: any = null;
+      let resizedAfter: any = null;
+      let grayBefore: any = null;
+      let grayAfter: any = null;
+      let blurredBefore: any = null;
+      let blurredAfter: any = null;
+      let diffMat: any = null;
+      let thresholdedMat: any = null;
+      let dilationKernel: any = null;
+      let dilatedMat: any = null;
+      let contours: any = null;
+      let hierarchy: any = null;
+
       try {
         const beforeCanvas = beforeCanvasRef.current;
         const afterCanvas = afterCanvasRef.current;
@@ -198,29 +226,129 @@ export default function Home() {
           return;
         }
 
+        // Restore pristine After image to Canvas before starting diff pipeline
+        const afterCtx = afterCanvas.getContext("2d");
+        if (afterCtx && afterImage) {
+          afterCtx.clearRect(0, 0, afterCanvas.width, afterCanvas.height);
+          afterCtx.drawImage(afterImage, 0, 0);
+        }
+
         const cv = window.cv;
         if (!cv) {
           throw new Error("OpenCV is not loaded in the window context.");
         }
 
         // Read canvases into cv.Mat objects
-        console.log("OpenCV: Reading before canvas into Mat...");
-        const srcBefore = cv.imread(beforeCanvas);
-        console.log("OpenCV: Reading after canvas into Mat...");
-        const srcAfter = cv.imread(afterCanvas);
+        srcBefore = cv.imread(beforeCanvas);
+        srcAfter = cv.imread(afterCanvas);
 
-        console.log("OpenCV: Successfully read canvases into Mats!");
-        console.log(`Before image: ${srcBefore.cols}x${srcBefore.rows}`);
-        console.log(`After image: ${srcAfter.cols}x${srcAfter.rows}`);
+        const widthBefore = srcBefore.cols;
+        const heightBefore = srcBefore.rows;
+        const widthAfter = srcAfter.cols;
+        const heightAfter = srcAfter.rows;
 
-        // Prevent WebAssembly memory leaks by explicitly deleting Mats
-        srcBefore.delete();
-        srcAfter.delete();
-        console.log("OpenCV: Safely deleted cv.Mat objects!");
+        let beforeMat = srcBefore;
+        let afterMat = srcAfter;
+
+        // 1. Check dimensions and resize the smaller image to match the larger image
+        if (widthBefore !== widthAfter || heightBefore !== heightAfter) {
+          const areaBefore = widthBefore * heightBefore;
+          const areaAfter = widthAfter * heightAfter;
+
+          if (areaBefore >= areaAfter) {
+            // Before is larger, resize After to match Before
+            resizedAfter = new cv.Mat();
+            const dsize = new cv.Size(widthBefore, heightBefore);
+            cv.resize(srcAfter, resizedAfter, dsize, 0, 0, cv.INTER_LINEAR);
+            afterMat = resizedAfter;
+            console.log(`OpenCV: Resized After image from ${widthAfter}x${heightAfter} to match Before ${widthBefore}x${heightBefore}`);
+          } else {
+            // After is larger, resize Before to match After
+            resizedBefore = new cv.Mat();
+            const dsize = new cv.Size(widthAfter, heightAfter);
+            cv.resize(srcBefore, resizedBefore, dsize, 0, 0, cv.INTER_LINEAR);
+            beforeMat = resizedBefore;
+            console.log(`OpenCV: Resized Before image from ${widthBefore}x${heightBefore} to match After ${widthAfter}x${heightAfter}`);
+          }
+        }
+
+        // 2. Convert both images to grayscale
+        grayBefore = new cv.Mat();
+        grayAfter = new cv.Mat();
+        cv.cvtColor(beforeMat, grayBefore, cv.COLOR_RGBA2GRAY);
+        cv.cvtColor(afterMat, grayAfter, cv.COLOR_RGBA2GRAY);
+
+        // 3. Apply a Gaussian Blur to reduce noise
+        blurredBefore = new cv.Mat();
+        blurredAfter = new cv.Mat();
+        const ksize = new cv.Size(5, 5);
+        cv.GaussianBlur(grayBefore, blurredBefore, ksize, 0, 0, cv.BORDER_DEFAULT);
+        cv.GaussianBlur(grayAfter, blurredAfter, ksize, 0, 0, cv.BORDER_DEFAULT);
+
+        // 4. Compute absolute difference
+        diffMat = new cv.Mat();
+        cv.absdiff(blurredBefore, blurredAfter, diffMat);
+
+        // 5. Apply binary threshold (sensitivity slider value directly maps to threshold value)
+        thresholdedMat = new cv.Mat();
+        cv.threshold(diffMat, thresholdedMat, sensitivity, 255, cv.THRESH_BINARY);
+
+        // 6. Apply morphological Dilation to group adjacent changed pixels
+        dilatedMat = new cv.Mat();
+        dilationKernel = cv.Mat.ones(5, 5, cv.CV_8U);
+        const anchor = new cv.Point(-1, -1);
+        cv.dilate(thresholdedMat, dilatedMat, dilationKernel, anchor, 1, cv.BORDER_CONSTANT, cv.morphologyDefaultBorderValue());
+
+        // 7. Find contours
+        contours = new cv.MatVector();
+        hierarchy = new cv.Mat();
+        cv.findContours(dilatedMat, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+
+        const color = new cv.Scalar(255, 0, 0, 255); // Red color for rectangles (RGBA)
+        const minArea = Math.pow(sensitivity, 1.5) * 0.5;
+
+        // 8. Iterate through contours, calculate bounding rectangles and draw them
+        for (let i = 0; i < contours.size(); ++i) {
+          const cnt = contours.get(i);
+          const rect = cv.boundingRect(cnt);
+          const boxArea = rect.width * rect.height;
+
+          if (boxArea >= minArea) {
+            const p1 = new cv.Point(rect.x, rect.y);
+            const p2 = new cv.Point(rect.x + rect.width, rect.y + rect.height);
+            cv.rectangle(afterMat, p1, p2, color, 2);
+          }
+          cnt.delete(); // Free contour Mat reference
+        }
+
+        // Draw the final comparison results directly onto the After canvas
+        cv.imshow(afterCanvas, afterMat);
+
+        // PERFORMANCE_TIMER_END
+        const endTime = performance.now();
+        const duration = endTime - startTime;
+        setDiffDuration(duration);
 
       } catch (error) {
-        console.error("OpenCV.js execution failed:", error);
+        console.error("OpenCV.js pipeline execution failed:", error);
+        setError(error instanceof Error ? error.message : String(error));
       } finally {
+        // Prevent memory leaks: delete all allocated cv.Mat and structure objects
+        if (srcBefore) srcBefore.delete();
+        if (srcAfter) srcAfter.delete();
+        if (resizedBefore) resizedBefore.delete();
+        if (resizedAfter) resizedAfter.delete();
+        if (grayBefore) grayBefore.delete();
+        if (grayAfter) grayAfter.delete();
+        if (blurredBefore) blurredBefore.delete();
+        if (blurredAfter) blurredAfter.delete();
+        if (diffMat) diffMat.delete();
+        if (thresholdedMat) thresholdedMat.delete();
+        if (dilationKernel) dilationKernel.delete();
+        if (dilatedMat) dilatedMat.delete();
+        if (contours) contours.delete();
+        if (hierarchy) hierarchy.delete();
+
         setComparing(false);
       }
     }, 100);
@@ -305,12 +433,17 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4">
+            {diffDuration !== null && (
+              <span className="text-xs text-zinc-500 font-medium">
+                Processed in <span className="font-mono font-bold text-black">{diffDuration.toFixed(2)} ms</span>
+              </span>
+            )}
             <button
               disabled={!isCvLoaded || !bothImagesLoaded || comparing}
               onClick={handleCompare}
               className={`w-full md:w-auto px-6 py-2.5 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-all ${isCvLoaded && bothImagesLoaded && !comparing
-                  ? "bg-black text-white hover:bg-zinc-800 shadow-sm hover:shadow active:scale-98 cursor-pointer"
-                  : "bg-zinc-50 border border-zinc-200 text-zinc-400 cursor-not-allowed"
+                ? "bg-black text-white hover:bg-zinc-800 shadow-sm hover:shadow active:scale-98 cursor-pointer"
+                : "bg-zinc-50 border border-zinc-200 text-zinc-400 cursor-not-allowed"
                 }`}
             >
               {!isCvLoaded ? (
@@ -351,6 +484,27 @@ export default function Home() {
             </button>
           </div>
         </section>
+
+        {error && (
+          <div className="bg-rose-50 border border-rose-100 text-rose-900 px-5 py-4 rounded-xl text-sm flex items-start gap-3.5 shadow-sm max-w-3xl mx-auto w-full transition-all duration-200 animate-in fade-in slide-in-from-top-2">
+            <svg className="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div className="flex-grow">
+              <h4 className="font-semibold text-rose-950 mb-0.5">Comparison Execution Failed</h4>
+              <p className="text-rose-800 leading-relaxed font-normal">{error}</p>
+            </div>
+            <button
+              onClick={() => setError(null)}
+              className="text-rose-400 hover:text-rose-700 hover:bg-rose-100/50 p-1.5 rounded-lg transition-all active:scale-95 flex-shrink-0"
+              title="Dismiss error"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        )}
 
         {/* Side-by-Side Canvas Section */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
