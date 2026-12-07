@@ -26,11 +26,12 @@
 ## Features
 
 - **100% Client-Side & Private** — Images never leave your device. No backend, uploads, or external API calls for processing.
-- **WebAssembly Speed** — Uses OpenCV.js (`4.8.0`) compiled to WebAssembly for native-speed matrix operations in the browser.
-- **Automatic Dimension Normalization** — Automatically resizes mismatched image dimensions so comparisons still work cleanly.
-- **Tunable Sensitivity Threshold** — Filter out subtle compression/anti-aliasing noise or isolate tiny pixel changes in real time.
-- **Built-in Sample Pair** — Test the pipeline immediately with the included photorealistic desk comparison images.
-- **Explicit WASM Memory Cleanup** — Every `cv.Mat`, `cv.MatVector`, and contour reference is deterministically freed in a `try / finally` block.
+- **Non-Blocking Web Worker + WebAssembly** — Runs OpenCV.js (`4.8.0`) inside a dedicated background Web Worker (`public/workers/opencv-diff.worker.js`) using zero-copy `ArrayBuffer` transfers so the UI stays responsive even on large images.
+- **Four Visualization Modes** — Switch instantaneously between **Boxes**, **Heatmap**, **Mask**, and an interactive **Split Slider** curtain (with drag and keyboard `←`/`→` support).
+- **Aspect-Ratio Aware Alignment** — Automatically detects aspect-ratio mismatches and lets you switch between **Fit (Keep Aspect)** letterboxing and **Stretch** mode.
+- **Live Sensitivity Tuning & Summary Stats** — Tune the threshold slider in real time (`Live` mode) while viewing detected region counts, changed pixel percentage, and worker execution timing.
+- **Workflow Shortcuts** — Built-in sample images, **Swap** Before/After, clipboard **Paste** (`⌘V` / `Ctrl+V`), and **Export PNG** download.
+- **Explicit WASM Memory Cleanup** — Every `cv.Mat`, `cv.MatVector`, and contour reference is deterministically freed in a `try / finally` block inside the worker.
 
 ## Example
 
@@ -83,9 +84,9 @@ Click **"Load Example Images"** in the app header/intro or drag and drop your ow
 
 ## How It Works
 
-Instead of iterating over raw `ImageData` pixel arrays in JavaScript, Visual Diff Detector delegates matrix operations to OpenCV.js WebAssembly:
+Instead of iterating over raw `ImageData` pixel arrays on the main thread, Visual Diff Detector transfers image buffers to a dedicated Web Worker running OpenCV.js WebAssembly:
 
-1. **Dimension Normalization** — If the two images differ in size, the smaller image is resized (`cv.INTER_LINEAR`) to match the larger image's dimensions.
+1. **Aspect-Ratio & Dimension Normalization** — If the two images differ in size, the worker aligns them to the larger target frame using either **Fit (Keep Aspect)** (proportional resize + neutral centered padding) or **Stretch** (`cv.INTER_LINEAR`).
 2. **Grayscale Conversion** — Both matrices are converted to single-channel grayscale (`cv.COLOR_RGBA2GRAY`).
 3. **Gaussian Blur** — A `5×5` Gaussian blur filters out minor anti-aliasing and JPEG compression noise.
 4. **Absolute Difference** — `cv.absdiff` computes per-pixel intensity deltas between the blurred matrices.
