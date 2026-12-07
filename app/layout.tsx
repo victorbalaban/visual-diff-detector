@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Visual Diff",
-  description: "Web application that compares two images and automatically highlights the visual differences",
+  title: "Visual Diff — Compare Images Instantly",
+  description:
+    "Upload two images to compute their pixel-level differences on the fly. All processing is performed directly in your browser via OpenCV.js WebAssembly.",
 };
 
 export default function RootLayout({

@@ -1,12 +1,89 @@
 "use client";
 
 import React, { useState, useRef, useEffect, ChangeEvent, DragEvent } from "react";
+import NextImage from "next/image";
 import Script from "next/script";
+
+interface OpenCvMat {
+  cols: number;
+  rows: number;
+  delete: () => void;
+}
+
+interface OpenCvMatVector {
+  size: () => number;
+  get: (index: number) => OpenCvMat;
+  delete: () => void;
+}
+
+interface OpenCvPoint {
+  x: number;
+  y: number;
+}
+
+interface OpenCvSize {
+  width: number;
+  height: number;
+}
+
+interface OpenCvRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface OpenCvInstance {
+  Mat: {
+    new (): OpenCvMat;
+    ones: (rows: number, cols: number, type: number) => OpenCvMat;
+  };
+  MatVector: new () => OpenCvMatVector;
+  Size: new (width: number, height: number) => OpenCvSize;
+  Point: new (x: number, y: number) => OpenCvPoint;
+  Scalar: new (v0: number, v1: number, v2: number, v3: number) => unknown;
+  INTER_LINEAR: number;
+  COLOR_RGBA2GRAY: number;
+  BORDER_DEFAULT: number;
+  THRESH_BINARY: number;
+  CV_8U: number;
+  BORDER_CONSTANT: number;
+  RETR_EXTERNAL: number;
+  CHAIN_APPROX_SIMPLE: number;
+  imread: (canvas: HTMLCanvasElement) => OpenCvMat;
+  resize: (src: OpenCvMat, dst: OpenCvMat, dsize: OpenCvSize, fx: number, fy: number, interpolation: number) => void;
+  cvtColor: (src: OpenCvMat, dst: OpenCvMat, code: number) => void;
+  GaussianBlur: (src: OpenCvMat, dst: OpenCvMat, ksize: OpenCvSize, sigmaX: number, sigmaY: number, borderType: number) => void;
+  absdiff: (src1: OpenCvMat, src2: OpenCvMat, dst: OpenCvMat) => void;
+  threshold: (src: OpenCvMat, dst: OpenCvMat, thresh: number, maxval: number, type: number) => void;
+  dilate: (
+    src: OpenCvMat,
+    dst: OpenCvMat,
+    kernel: OpenCvMat,
+    anchor: OpenCvPoint,
+    iterations: number,
+    borderType: number,
+    borderValue: unknown
+  ) => void;
+  morphologyDefaultBorderValue: () => unknown;
+  findContours: (
+    image: OpenCvMat,
+    contours: OpenCvMatVector,
+    hierarchy: OpenCvMat,
+    mode: number,
+    method: number
+  ) => void;
+  boundingRect: (contour: OpenCvMat) => OpenCvRect;
+  rectangle: (img: OpenCvMat, pt1: OpenCvPoint, pt2: OpenCvPoint, color: unknown, thickness: number) => void;
+  imshow: (canvas: HTMLCanvasElement, mat: OpenCvMat) => void;
+}
 
 declare global {
   interface Window {
-    cv: any;
-    Module: any;
+    cv?: OpenCvInstance;
+    Module?: {
+      onRuntimeInitialized?: () => void;
+    };
   }
 }
 
@@ -72,6 +149,32 @@ export default function Home() {
       img.src = event.target?.result as string;
     };
     reader.readAsDataURL(file);
+  };
+
+  // Load built-in photorealistic example pair
+  const loadExampleImages = () => {
+    const loadFromUrl = (url: string, isBefore: boolean) => {
+      const img = new Image();
+      img.onload = () => {
+        const dimensions = { width: img.naturalWidth, height: img.naturalHeight };
+        if (isBefore) {
+          setBeforeImage(img);
+          setBeforeDimensions(dimensions);
+        } else {
+          setAfterImage(img);
+          setAfterDimensions(dimensions);
+        }
+      };
+      img.onerror = () => {
+        setError(`Failed to load example image from ${url}.`);
+      };
+      img.src = url;
+    };
+
+    setDiffDuration(null);
+    setError(null);
+    loadFromUrl("/examples/before.jpg", true);
+    loadFromUrl("/examples/after.jpg", false);
   };
 
   // Change Event Handlers
@@ -177,7 +280,7 @@ export default function Home() {
   // Initialize window.Module and check if cv is already loaded (e.g. fast refresh)
   useEffect(() => {
     if (window.cv && window.cv.Mat) {
-      setIsCvLoaded(true);
+      Promise.resolve().then(() => setIsCvLoaded(true));
       return;
     }
 
@@ -201,20 +304,20 @@ export default function Home() {
       // PERFORMANCE_TIMER_START
       const startTime = performance.now();
 
-      let srcBefore: any = null;
-      let srcAfter: any = null;
-      let resizedBefore: any = null;
-      let resizedAfter: any = null;
-      let grayBefore: any = null;
-      let grayAfter: any = null;
-      let blurredBefore: any = null;
-      let blurredAfter: any = null;
-      let diffMat: any = null;
-      let thresholdedMat: any = null;
-      let dilationKernel: any = null;
-      let dilatedMat: any = null;
-      let contours: any = null;
-      let hierarchy: any = null;
+      let srcBefore: OpenCvMat | null = null;
+      let srcAfter: OpenCvMat | null = null;
+      let resizedBefore: OpenCvMat | null = null;
+      let resizedAfter: OpenCvMat | null = null;
+      let grayBefore: OpenCvMat | null = null;
+      let grayAfter: OpenCvMat | null = null;
+      let blurredBefore: OpenCvMat | null = null;
+      let blurredAfter: OpenCvMat | null = null;
+      let diffMat: OpenCvMat | null = null;
+      let thresholdedMat: OpenCvMat | null = null;
+      let dilationKernel: OpenCvMat | null = null;
+      let dilatedMat: OpenCvMat | null = null;
+      let contours: OpenCvMatVector | null = null;
+      let hierarchy: OpenCvMat | null = null;
 
       try {
         const beforeCanvas = beforeCanvasRef.current;
@@ -361,35 +464,51 @@ export default function Home() {
       {/* Next.js inspired Header */}
       <header className="sticky top-0 z-50 backdrop-blur-md bg-white/80 border-b border-zinc-200/80 py-4 px-6 md:px-12 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex items-center">
-            {/* Next.js inspired minimalist logo text */}
+          <div className="flex items-center gap-3">
+            {/* Geometric visual identity mark */}
+            <NextImage
+              src="/logo.svg"
+              alt="Visual Diff logo"
+              width={48}
+              height={32}
+              unoptimized
+              className="h-8 w-auto"
+            />
             <span className="font-extrabold text-xl tracking-tight text-black font-sans">
               VISUAL DIFF
             </span>
           </div>
         </div>
-        {bothImagesLoaded && (
+        <div className="flex items-center gap-2.5">
           <button
-            onClick={handleReset}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-zinc-200 text-zinc-600 hover:text-black hover:border-zinc-300 active:scale-95 transition-all shadow-sm"
+            onClick={loadExampleImages}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:text-black hover:border-zinc-300 active:scale-95 transition-all shadow-sm cursor-pointer"
           >
-            <svg
-              className="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-              />
-            </svg>
-            Reset Images
+            Load Example Images
           </button>
-        )}
+          {bothImagesLoaded && (
+            <button
+              onClick={handleReset}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-zinc-200 text-zinc-600 hover:text-black hover:border-zinc-300 active:scale-95 transition-all shadow-sm cursor-pointer"
+            >
+              <svg
+                className="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
+              </svg>
+              Reset Images
+            </button>
+          )}
+        </div>
       </header>
 
       {/* Main Workspace */}
@@ -559,7 +678,7 @@ export default function Home() {
                       />
                     </svg>
                   </div>
-                  <p className="text-sm font-medium text-zinc-800">Upload "Before" Image</p>
+                  <p className="text-sm font-medium text-zinc-800">Upload &quot;Before&quot; Image</p>
                   <p className="text-xs text-zinc-400 mt-1 font-normal">Drag and drop or click to browse</p>
                 </div>
               ) : (
@@ -640,7 +759,7 @@ export default function Home() {
                       />
                     </svg>
                   </div>
-                  <p className="text-sm font-medium text-zinc-800">Upload "After" Image</p>
+                  <p className="text-sm font-medium text-zinc-800">Upload &quot;After&quot; Image</p>
                   <p className="text-xs text-zinc-400 mt-1 font-normal">Drag and drop or click to browse</p>
                 </div>
               ) : (

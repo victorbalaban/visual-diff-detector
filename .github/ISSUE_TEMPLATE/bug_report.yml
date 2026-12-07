@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Visual Diff Detector
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug!
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Steps to reproduce the behavior (including image formats/dimensions or sensitivity value if relevant).
+      placeholder: |
+        1. Upload before/after images (e.g. 1920x1080 PNG)
+        2. Set sensitivity to ...
+        3. Click "Run Comparison"
+        4. Observe error or unexpected bounding boxes
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & OS
+      placeholder: "e.g., Chrome 131 on macOS 15"
+    validations:
+      required: true

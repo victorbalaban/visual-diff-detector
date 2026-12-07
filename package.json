@@ -1,7 +1,21 @@
 {
   "name": "visual-diff-detector",
   "version": "0.1.0",
+  "description": "Compare two images instantly in the browser and highlight visual differences using OpenCV.js WebAssembly.",
+  "license": "MIT",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/victorbalaban/visual-diff-detector.git"
+  },
+  "keywords": [
+    "visual-diff",
+    "image-comparison",
+    "opencv",
+    "webassembly",
+    "nextjs",
+    "client-side"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",

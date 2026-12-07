@@ -1,87 +1,115 @@
-# Fast Visual Difference Detector
+<div align="center">
+  <img src="./public/logo-wordmark.svg" alt="Visual Diff Logo" width="420" />
 
-A blazing-fast, 100% client-side web application that compares two images and automatically highlights the visual differences using bounding boxes.
+  <h3>Compare Images Instantly — 100% Client-Side via WebAssembly</h3>
 
-Built with Next.js (React), Tailwind CSS, and OpenCV.js (WebAssembly), this solution prioritizes execution speed, zero network latency, and ease of local setup.
+  <p>
+    Upload two images to compute their pixel-level differences on the fly and automatically highlight changed regions with bounding boxes. All processing runs directly in your browser using OpenCV.js WebAssembly for maximum speed and complete privacy.
+  </p>
 
-## How to Run the Application
+  <p>
+    <a href="#getting-started">Getting Started</a> •
+    <a href="#example">Example</a> •
+    <a href="#how-it-works">How It Works</a> •
+    <a href="#contributing">Contributing</a> •
+    <a href="./LICENSE">License</a>
+  </p>
 
-This application requires no backend, Python environment, or Docker containers. It runs entirely in the browser.
+  ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+  ![OpenCV.js](https://img.shields.io/badge/OpenCV.js-4.8.0_WASM-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
+  ![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+</div>
 
-1. Install dependencies:
+---
 
-```bash
-npm install
-```
+## Features
 
-2. Run the development server:
+- **100% Client-Side & Private** — Images never leave your device. No backend, uploads, or external API calls for processing.
+- **WebAssembly Speed** — Uses OpenCV.js (`4.8.0`) compiled to WebAssembly for native-speed matrix operations in the browser.
+- **Automatic Dimension Normalization** — Automatically resizes mismatched image dimensions so comparisons still work cleanly.
+- **Tunable Sensitivity Threshold** — Filter out subtle compression/anti-aliasing noise or isolate tiny pixel changes in real time.
+- **Built-in Sample Pair** — Test the pipeline immediately with the included photorealistic desk comparison images.
+- **Explicit WASM Memory Cleanup** — Every `cv.Mat`, `cv.MatVector`, and contour reference is deterministically freed in a `try / finally` block.
 
-```bash
-npm run dev
-```
+## Example
 
-3. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The repository includes a photorealistic pair of test images (`public/examples/before.jpg` and `public/examples/after.jpg`) with added objects of varying sizes (coffee mug, succulent pot, pen, and paperclip) so you can immediately verify how sensitivity affects detection across large, medium, and small objects:
 
-## Visual Diff Algorithm & Approach
+| Before (`public/examples/before.jpg`) | After (`public/examples/after.jpg`) |
+| :---: | :---: |
+| <img src="./public/examples/before.jpg" alt="Before example workspace" width="420" /> | <img src="./public/examples/after.jpg" alt="After example workspace with added objects" width="420" /> |
 
-Instead of manually iterating over raw pixel arrays (which is slow in JavaScript), this application leverages OpenCV.js compiled to WebAssembly to perform highly optimized matrix math.
+Click **"Load Example Images"** in the app header/intro or drag and drop your own PNG, JPG, or WebP files.
 
-The image processing pipeline follows these steps:
-1. Dimension Normalization: If the images have different dimensions, the smaller image is temporarily resized to match the larger image's width and height.
+## Getting Started
 
-2. Grayscale Conversion: Both images are converted to grayscale to simplify the data.
+### Prerequisites
 
-3. Gaussian Blur: A slight blur is applied to both images. This is a crucial step to filter out minor anti-aliasing noise and tiny artifact discrepancies.
+- **Node.js** `20+`
+- **npm** (or compatible package manager)
 
-4. Absolute Difference: The algorithm computes the per-pixel absolute difference between the two matrices.
+### Installation & Local Development
 
-5. Binary Thresholding: The difference matrix is converted into a stark black-and-white mask, where white pixels represent a difference.
+1. Clone the repository:
 
-6. Morphological Dilation: Dilation expands the white pixels. This groups scattered, adjacent changed pixels into unified, cohesive regions.
+   ```bash
+   git clone https://github.com/victorbalaban/visual-diff-detector.git
+   cd visual-diff-detector
+   ```
 
-7. Contour Finding: OpenCV's `findContours` algorithm traces the outer boundaries of these white regions, creating a list of shapes.
+2. Install dependencies:
 
- ### Tradeoffs Explained
+   ```bash
+   npm install
+   ```
 
-  - Speed vs. Pixel-Perfect Boxes: I utilized Dilation to group pixels at the cost of slightly larger, padded bounding boxes. A tighter bounding box would require analyzing fragmented pixels, which leads to noisy, overlapping boxes. Dilation provides a much cleaner, human-readable UI.
+3. Start the development server:
 
-  - Client-Side vs. Backend: I chose a 100% client-side architecture. While a Python backend offers a slightly richer OpenCV ecosystem, processing in the browser eliminates network upload/download latency, resulting in a much faster end-to-end user experience once the WebAssembly module is loaded.
+   ```bash
+   npm run dev
+   ```
 
-  - First-Run Warm-up vs. Subsequent Speed: The initial comparison runs slightly slower (~ 16-20ms) as the browser JIT-compiles the WebAssembly code paths and expands memory; subsequent runs are nearly twice as fast (~10ms) because hot code blocks are optimized and memory buffers are recycled on the WASM heap.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Sensitivity Control
+### Available Scripts
 
-  The sensitivity slider controls the minimum contour area threshold.
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Build the production bundle |
+| `npm run start` | Serve the production build locally |
+| `npm run lint` | Run ESLint across the codebase |
 
-  - Low Sensitivity - High detail (e.g., 1): Detects only large, significant differences.
+## How It Works
 
-  - High Sensitivity - Low detail (e.g., 100): Detects very small differences, including minor anti-aliasing artifacts and compression noise.
+Instead of iterating over raw `ImageData` pixel arrays in JavaScript, Visual Diff Detector delegates matrix operations to OpenCV.js WebAssembly:
 
-## Performance Measurement
-  
-  For evaluation purposes, the required timing instrumentation comments have been placed exactly where the comparison starts and ends.
+1. **Dimension Normalization** — If the two images differ in size, the smaller image is resized (`cv.INTER_LINEAR`) to match the larger image's dimensions.
+2. **Grayscale Conversion** — Both matrices are converted to single-channel grayscale (`cv.COLOR_RGBA2GRAY`).
+3. **Gaussian Blur** — A `5×5` Gaussian blur filters out minor anti-aliasing and JPEG compression noise.
+4. **Absolute Difference** — `cv.absdiff` computes per-pixel intensity deltas between the blurred matrices.
+5. **Binary Thresholding** — `cv.threshold` converts deltas exceeding the sensitivity value into a binary mask.
+6. **Morphological Dilation** — A `5×5` dilation kernel groups nearby changed pixels into cohesive regions instead of fragmented boxes.
+7. **Contour Detection & Bounding Boxes** — `cv.findContours` (`RETR_EXTERNAL`) extracts outer regions, filters out areas below `minArea`, and draws bounding boxes onto the output canvas.
 
-  You will find these comments in `app/page.tsx` inside the `handleCompare` function:
+### Sensitivity Threshold
 
-   - `// PERFORMANCE_TIMER_START`: Located immediately after the user clicks "Compare", before any matrix operations begin.
+The **Sensitivity Threshold** slider (`1`–`100`, default `20`) controls both the pixel intensity threshold and the minimum contour bounding-box area (`0.5 × sensitivity^1.5`):
 
-   - `// PERFORMANCE_TIMER_END`: Located immediately after `cv.imshow` has painted the final bounding boxes onto the canvas and they are visible to the user.
-
-   (Note: The UI also displays a basic performance.now() readout for user convenience).
-
+- **High Detail (`1`)** — Very low threshold and area floor; detects tiny pixel changes, subtle lighting shifts, and fine objects (e.g., paperclip).
+- **Less Noise (`100`)** — Higher threshold and area floor; ignores minor compression artifacts and small objects, highlighting only large, prominent changes.
 
 ## Known Limitations
 
-While this approach is robust for many scenarios, it has a few limitations due to the nature of direct matrix comparison:
+- **Layout Shifts** — Direct matrix comparison does not perform structural alignment; if an element shifts vertically, downstream pixels will be flagged as changed.
+- **Initial WASM Download** — OpenCV.js (`4.8.0`) is loaded from `docs.opencv.org` on first page load, which takes a moment depending on network speed before comparisons become near-instantaneous.
+- **Very Large Images** — Extremely high-resolution images allocate larger buffers on the WASM heap; while all `cv.Mat` objects are explicitly deleted after each run, rapid repeated runs on massive images can still trigger browser memory pressure.
 
-1. Large Layout Shifts: If an element at the top of a page is removed, causing the rest of a long scrolling screenshot to shift upward by 20 pixels, the algorithm compares the shifted pixels directly against the unshifted pixels. This will likely highlight the entire bottom of the image as a "difference."
+## Contributing
 
-2. Initial Load Time: Because OpenCV.js is a large WebAssembly file, the very first time the page loads, it takes a moment to initialize. However, once loaded, subsequent diff computations are near-instantaneous.
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
 
-3. Memory Management: WebAssembly requires manual memory management. I have strictly ensured all cv.Mat objects are deleted, but aggressive, rapid-fire clicking of the compare button on massive images could theoretically cause GC strain in lower-end browsers.
+## License
 
-## AI Tools Used
-
-In alignment with the "rapid development" candidate profile, I leveraged AI tools to accelerate delivery:
-
-- **Gemini**: Used to scaffold the Next.js boilerplate, generate the Tailwind CSS layout, complete Memory Audit (No Leaks) and structure this README.   
+This project is licensed under the [MIT License](./LICENSE).
