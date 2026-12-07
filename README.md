@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./public/logo-wordmark.svg" alt="Visual Diff Logo" width="420" />
+  <img src="./public/logo-wordmark.svg" alt="Visual Diff Logo" width="440" />
 
   <h3>Compare Images Instantly — 100% Client-Side via WebAssembly</h3>
 
@@ -108,7 +108,11 @@ The **Sensitivity Threshold** slider (`1`–`100`, default `20`) controls both t
 
 ## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md) before opening a pull request.
+
+## Security
+
+For vulnerability disclosures, please see [SECURITY.md](./SECURITY.md).
 
 ## License
 

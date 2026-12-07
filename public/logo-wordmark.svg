@@ -1,21 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 88" fill="none" role="img" aria-label="Visual Diff Detector">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 96" fill="none" role="img" aria-label="Visual Diff Detector">
+  <!-- High-contrast card background so logo & text stay legible in both GitHub light and dark modes -->
+  <rect x="1" y="1" width="438" height="94" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5" />
+
   <!-- Left geometric piece (Before) -->
-  <rect x="8" y="14" width="48" height="60" rx="10" fill="#111111" />
-  <rect x="18" y="26" width="28" height="8" rx="3" fill="#FFFFFF" />
-  <rect x="18" y="40" width="18" height="8" rx="3" fill="#52525B" />
-  <rect x="18" y="54" width="28" height="8" rx="3" fill="#52525B" />
+  <rect x="20" y="18" width="48" height="60" rx="10" fill="#111111" />
+  <rect x="30" y="30" width="28" height="8" rx="3" fill="#FFFFFF" />
+  <rect x="30" y="44" width="18" height="8" rx="3" fill="#52525B" />
+  <rect x="30" y="58" width="28" height="8" rx="3" fill="#52525B" />
 
   <!-- Subtle comparison connector -->
-  <path d="M60 44H64" stroke="#A1A1AA" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M72 48H76" stroke="#A1A1AA" stroke-width="2.5" stroke-linecap="round" />
 
   <!-- Right geometric piece (After - with highlighted visual difference) -->
-  <rect x="68" y="14" width="48" height="60" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="3" />
-  <rect x="78" y="26" width="28" height="8" rx="3" fill="#111111" />
-  <rect x="78" y="40" width="18" height="8" rx="3" fill="#D4D4D8" />
-  <rect x="76" y="52" width="32" height="12" rx="3.5" fill="#EF4444" fill-opacity="0.16" stroke="#EF4444" stroke-width="2.2" />
-  <rect x="79.5" y="55" width="25" height="6" rx="2" fill="#EF4444" />
+  <rect x="80" y="18" width="48" height="60" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="3" />
+  <rect x="90" y="30" width="28" height="8" rx="3" fill="#111111" />
+  <rect x="90" y="44" width="18" height="8" rx="3" fill="#D4D4D8" />
+  <rect x="88" y="56" width="32" height="12" rx="3.5" fill="#EF4444" fill-opacity="0.16" stroke="#EF4444" stroke-width="2.2" />
+  <rect x="91.5" y="59" width="25" height="6" rx="2" fill="#EF4444" />
 
   <!-- Wordmark -->
-  <text x="134" y="47" fill="#111111" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.03em">VISUAL DIFF</text>
-  <text x="135" y="67" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="0.08em">CLIENT-SIDE WASM IMAGE COMPARISON</text>
+  <text x="146" y="51" fill="#111111" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.03em">VISUAL DIFF</text>
+  <text x="147" y="71" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.08em">CLIENT-SIDE WASM IMAGE COMPARISON</text>
 </svg>
