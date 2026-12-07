@@ -1,0 +1,26 @@
+# Visual Diff Detector
+
+> Compare two images instantly in your browser using OpenCV.js WebAssembly inside a dedicated Web Worker. Zero uploads, zero tracking, 100% client-side.
+
+Visual Diff Detector is an open-source Next.js web application for spotting pixel-level differences between "Before" and "After" images. It works for UI visual regression checks, design reviews, photo edits, and document proofing without sending user files to any server.
+
+## Live App & Resources
+
+- [Live Web App](https://victorbalaban.github.io/visual-diff-detector/): Interactive browser tool hosted on GitHub Pages
+- [GitHub Repository](https://github.com/victorbalaban/visual-diff-detector): Source code, issues, and CI workflows
+- [Full Technical Reference (llms-full.txt)](https://victorbalaban.github.io/visual-diff-detector/llms-full.txt): Detailed architecture, pipeline parameters, and worker contract for AI agents
+- [MIT License](https://github.com/victorbalaban/visual-diff-detector/blob/main/LICENSE): Open-source licensing terms
+
+## Core Capabilities
+
+- **Client-Side Privacy**: Uploaded, dropped, or clipboard-pasted (`Cmd+V` / `Ctrl+V`) images are decoded in browser memory and processed in a Web Worker (`public/workers/opencv-diff.worker.js`); no image data leaves the device.
+- **Four Visualization Modes**: Switch instantaneously between **Boxes** (red bounding boxes), **Heatmap** (amber-to-vermilion intensity overlay), **Mask** (binary white-on-black foreground mask), and **Split Slider** (interactive drag & arrow-key curtain).
+- **Aspect-Ratio Handling**: Detects mismatched dimensions and offers **Fit (Keep Aspect)** centered padding or **Stretch** normalization.
+- **Real-Time Sensitivity Control**: Slider (`1`–`100`) with debounced `Live` re-comparison, plus summary metrics (detected regions, changed pixel percentage, worker duration in ms) and 1-click **Export PNG**.
+
+## Optional
+
+- [Sample Before Image](https://victorbalaban.github.io/visual-diff-detector/examples/before.jpg): Photorealistic desk baseline (`1200x896`)
+- [Sample After Image](https://victorbalaban.github.io/visual-diff-detector/examples/after.jpg): Matching desk scene with 4 added objects of varying sizes (`1200x896`)
+- [Contributing Guide](https://github.com/victorbalaban/visual-diff-detector/blob/main/CONTRIBUTING.md): Local setup and OpenCV WASM memory cleanup rules
+- [Security Policy](https://github.com/victorbalaban/visual-diff-detector/blob/main/SECURITY.md): Vulnerability disclosure policy

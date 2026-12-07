@@ -239,55 +239,57 @@ export default function Home() {
           </p>
         </section>
 
-        <DiffControls
-          sensitivity={sensitivity}
-          liveUpdate={liveUpdate}
-          workerStatus={workerStatus}
-          bothImagesLoaded={bothImagesLoaded}
-          comparing={comparing}
-          diffResult={diffResult}
-          viewMode={viewMode}
-          onSensitivityChange={setSensitivity}
-          onLiveUpdateChange={setLiveUpdate}
-          onCompare={() => runComparison(beforeImage, afterImage, sensitivity, aspectMode)}
-          onRetryWorker={initWorker}
-          onDownload={handleDownloadResult}
-          onViewModeChange={setViewMode}
-        />
-
-        <AspectRatioBanner
-          beforeDimensions={beforeDimensions}
-          afterDimensions={afterDimensions}
-          aspectMode={aspectMode}
-          onAspectModeChange={handleAspectModeChange}
-        />
-
-        {viewMode === "split" && diffResult && beforeImage && afterImage ? (
-          <SplitComparison
-            beforeImage={beforeImage}
-            afterImage={afterImage}
-            result={diffResult}
+        <div id="compare" className="scroll-mt-24 flex flex-col gap-6">
+          <DiffControls
+            sensitivity={sensitivity}
+            liveUpdate={liveUpdate}
+            workerStatus={workerStatus}
+            bothImagesLoaded={bothImagesLoaded}
+            comparing={comparing}
+            diffResult={diffResult}
+            viewMode={viewMode}
+            onSensitivityChange={setSensitivity}
+            onLiveUpdateChange={setLiveUpdate}
+            onCompare={() => runComparison(beforeImage, afterImage, sensitivity, aspectMode)}
+            onRetryWorker={initWorker}
+            onDownload={handleDownloadResult}
+            onViewModeChange={setViewMode}
           />
-        ) : (
-          <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <ImageSlotCard
-              slotLabel="Before"
-              image={beforeImage}
-              dimensions={beforeDimensions}
-              inputRef={beforeInputRef}
-              onFileSelected={(file) => loadImageFile(file, true)}
+
+          <AspectRatioBanner
+            beforeDimensions={beforeDimensions}
+            afterDimensions={afterDimensions}
+            aspectMode={aspectMode}
+            onAspectModeChange={handleAspectModeChange}
+          />
+
+          {viewMode === "split" && diffResult && beforeImage && afterImage ? (
+            <SplitComparison
+              beforeImage={beforeImage}
+              afterImage={afterImage}
+              result={diffResult}
             />
-            <ImageSlotCard
-              slotLabel="After"
-              image={afterImage}
-              dimensions={afterDimensions}
-              inputRef={afterInputRef}
-              diffResult={diffResult}
-              viewMode={viewMode === "split" ? "boxes" : viewMode}
-              onFileSelected={(file) => loadImageFile(file, false)}
-            />
-          </section>
-        )}
+          ) : (
+            <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <ImageSlotCard
+                slotLabel="Before"
+                image={beforeImage}
+                dimensions={beforeDimensions}
+                inputRef={beforeInputRef}
+                onFileSelected={(file) => loadImageFile(file, true)}
+              />
+              <ImageSlotCard
+                slotLabel="After"
+                image={afterImage}
+                dimensions={afterDimensions}
+                inputRef={afterInputRef}
+                diffResult={diffResult}
+                viewMode={viewMode === "split" ? "boxes" : viewMode}
+                onFileSelected={(file) => loadImageFile(file, false)}
+              />
+            </section>
+          )}
+        </div>
 
         <ShowcaseSection onTrySample={handleTrySampleFromShowcase} />
       </main>
@@ -346,6 +348,13 @@ export default function Home() {
               className="hover:text-black transition-colors"
             >
               Report Issue
+            </a>
+            <span className="text-zinc-300" aria-hidden="true">·</span>
+            <a
+              href={withBasePath("/llms.txt")}
+              className="hover:text-black transition-colors font-mono"
+            >
+              llms.txt
             </a>
           </nav>
         </div>

@@ -1,0 +1,52 @@
+# Visual Diff Detector — Full Technical Reference
+
+> Open-source, 100% client-side image comparison tool built with Next.js 16 (App Router, static export), TypeScript, Tailwind CSS v4, and OpenCV.js 4.8.0 WebAssembly running inside a dedicated Web Worker.
+
+- Live URL: https://victorbalaban.github.io/visual-diff-detector/
+- Repository: https://github.com/victorbalaban/visual-diff-detector
+- License: MIT
+
+## Privacy & Security Architecture
+
+- User images are never transmitted over the network or persisted on a backend.
+- Images are read locally via `FileReader` / `HTMLImageElement` / `<canvas>`, transferred as `ArrayBuffer`s (`Transferable`) to `public/workers/opencv-diff.worker.js`, and processed entirely inside the browser tab.
+- OpenCV.js (`https://docs.opencv.org/4.8.0/opencv.js`) is loaded once inside the Web Worker via `importScripts` and cached by the browser.
+- Every `cv.Mat`, `cv.MatVector`, and contour handle allocated in the WASM heap is explicitly freed via `.delete()` inside a `try / finally` block.
+
+## Image Processing Pipeline (7 Stages)
+
+1. **Aspect-Ratio & Dimension Alignment**:
+   - Target dimensions match the image with the larger pixel area (`width * height`).
+   - When aspect ratios match (`|r1 - r2| <= 0.015`), the smaller image is resized with `cv.INTER_LINEAR`.
+   - When aspect ratios differ, `aspectMode: "contain"` (default) scales proportionally and centers on a `#18181b` canvas; `aspectMode: "stretch"` resizes directly to `targetW x targetH`.
+2. **Grayscale Conversion**: `cv.cvtColor(..., cv.COLOR_RGBA2GRAY)`.
+3. **Noise Reduction**: `cv.GaussianBlur` with a `5x5` kernel to suppress minor anti-aliasing and JPEG compression artifacts.
+4. **Absolute Difference**: `cv.absdiff(blurredBefore, blurredAfter, diffMat)`.
+5. **Binary Thresholding**: `cv.threshold(diffMat, thresholdedMat, sensitivity, 255, cv.THRESH_BINARY)` (`sensitivity` from `1` to `100`, default `20`).
+6. **Morphological Dilation**: `cv.dilate` with a `5x5` `CV_8U` kernel to merge fragmented nearby pixel deltas into cohesive bounding regions.
+7. **Contour Extraction & Area Filtering**: `cv.findContours(..., cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)` computes bounding boxes and keeps boxes where `width * height >= 0.5 * Math.pow(sensitivity, 1.5)`.
+
+## Sensitivity Scale
+
+- `1` (**High Detail**): Lowest intensity threshold (`1`) and minimum area (`0.5 px^2`); detects subtle lighting shifts and tiny objects (e.g., paperclips).
+- `100` (**Less Noise**): Highest intensity threshold (`100`) and minimum area (`500 px^2`); ignores compression noise and highlights only large structural changes.
+
+## Visualization Modes
+
+- `boxes`: After image overlaid with `#ef4444` bounding boxes.
+- `heatmap`: Dimmed After image with an amber-to-vermilion delta intensity overlay and white box outlines.
+- `mask`: Stark white-on-black (`#ffffff` / `#09090b`) binary threshold mask.
+- `split`: Interactive draggable and keyboard-accessible (`ArrowLeft` / `ArrowRight`) Before vs After+Boxes curtain slider.
+
+## Local Development & Deployment
+
+```bash
+git clone https://github.com/victorbalaban/visual-diff-detector.git
+cd visual-diff-detector
+npm install
+npm run dev      # http://localhost:3000
+npm run lint     # ESLint
+npm run build    # Static export to ./out
+```
+
+For GitHub Pages project subpath builds (`/visual-diff-detector`), build with `GITHUB_PAGES=true npm run build` (automated via `.github/workflows/pages.yml`).

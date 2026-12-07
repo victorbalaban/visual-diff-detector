@@ -3,6 +3,7 @@
 import React from "react";
 import NextImage from "next/image";
 import { withBasePath } from "../lib/basePath";
+import { FAQ_ITEMS } from "../lib/faqData";
 
 interface ShowcaseSectionProps {
   onTrySample: () => void;
@@ -89,7 +90,7 @@ export default function ShowcaseSection({ onTrySample }: ShowcaseSectionProps) {
   return (
     <section
       id="overview"
-      className="mt-8 pt-12 border-t border-zinc-200 flex flex-col gap-16"
+      className="scroll-mt-24 mt-8 pt-12 border-t border-zinc-200 flex flex-col gap-16"
     >
       {/* Value Pillars */}
       <div className="flex flex-col gap-6">
@@ -122,7 +123,7 @@ export default function ShowcaseSection({ onTrySample }: ShowcaseSectionProps) {
       </div>
 
       {/* Real App Screenshots */}
-      <div id="screenshots" className="flex flex-col gap-6">
+      <div id="screenshots" className="scroll-mt-24 flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-zinc-500">
@@ -222,6 +223,30 @@ export default function ShowcaseSection({ onTrySample }: ShowcaseSectionProps) {
               View on GitHub →
             </a>
           </div>
+        </div>
+      </div>
+
+      {/* Lightweight FAQ */}
+      <div id="faq" className="scroll-mt-24 flex flex-col gap-6">
+        <div>
+          <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-zinc-500">
+            FAQ
+          </span>
+          <h2 className="text-2xl font-extrabold tracking-tight text-black mt-1">
+            Quick Answers
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {FAQ_ITEMS.map((item) => (
+            <div
+              key={item.question}
+              className="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm"
+            >
+              <h3 className="text-sm font-bold text-black">{item.question}</h3>
+              <p className="text-xs text-zinc-500 leading-relaxed mt-2">{item.answer}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
