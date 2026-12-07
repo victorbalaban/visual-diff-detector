@@ -12,10 +12,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://victorbalaban.github.io/visual-diff-detector/"),
   title: "Visual Diff — Compare Images Instantly",
   description:
-    "Upload two images to compute their pixel-level differences on the fly. All processing is performed directly in your browser via OpenCV.js WebAssembly.",
+    "Upload two images to compute their pixel-level differences on the fly. All processing runs locally in your browser via OpenCV.js WebAssembly.",
+  openGraph: {
+    title: "Visual Diff — Compare Images Instantly",
+    description:
+      "Zero uploads, zero tracking. Compute pixel-level image differences in milliseconds inside your browser via WebAssembly.",
+    type: "website",
+    images: [
+      {
+        url: `${basePath}/social-preview.png`,
+        width: 1280,
+        height: 640,
+        alt: "Visual Diff — Client-Side WebAssembly Image Comparison",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({

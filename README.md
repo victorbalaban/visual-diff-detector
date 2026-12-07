@@ -8,10 +8,11 @@
   </p>
 
   <p>
+    <a href="https://victorbalaban.github.io/visual-diff-detector/"><strong>Live Demo (GitHub Pages)</strong></a> •
+    <a href="#screenshots">Screenshots</a> •
     <a href="#getting-started">Getting Started</a> •
     <a href="#example">Example</a> •
     <a href="#how-it-works">How It Works</a> •
-    <a href="#contributing">Contributing</a> •
     <a href="./LICENSE">License</a>
   </p>
 
@@ -41,7 +42,25 @@ The repository includes a photorealistic pair of test images (`public/examples/b
 | :---: | :---: |
 | <img src="./public/examples/before.jpg" alt="Before example workspace" width="420" /> | <img src="./public/examples/after.jpg" alt="After example workspace with added objects" width="420" /> |
 
-Click **"Load Example Images"** in the app header/intro or drag and drop your own PNG, JPG, or WebP files.
+Click **"Load Example Images"** in the app header or drag and drop your own PNG, JPG, or WebP files.
+
+## Screenshots
+
+| Bounding Boxes (`Boxes`) | Intensity Heatmap (`Heatmap`) |
+| :---: | :---: |
+| <img src="./public/showcase/workspace-boxes.png" alt="Bounding Boxes view" width="420" /> | <img src="./public/showcase/mode-heatmap.png" alt="Heatmap view" width="420" /> |
+
+| Binary Mask (`Mask`) | Split Curtain (`Split Slider`) |
+| :---: | :---: |
+| <img src="./public/showcase/mode-mask.png" alt="Binary Mask view" width="420" /> | <img src="./public/showcase/mode-split.png" alt="Split Slider view" width="420" /> |
+
+## Deployment (GitHub Pages)
+
+This repository includes [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) to build and deploy a static Next.js export automatically on every push to `main`:
+
+1. Push your changes to `main`.
+2. In your GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. The site will be published at `https://victorbalaban.github.io/visual-diff-detector/`.
 
 ## Getting Started
 

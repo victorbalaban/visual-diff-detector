@@ -5,9 +5,11 @@ import AspectRatioBanner from "./components/AspectRatioBanner";
 import DiffControls from "./components/DiffControls";
 import HeaderBar from "./components/HeaderBar";
 import ImageSlotCard from "./components/ImageSlotCard";
+import ShowcaseSection from "./components/ShowcaseSection";
 import SplitComparison from "./components/SplitComparison";
 import ToastStack from "./components/ToastStack";
 import { useDiffWorker } from "./hooks/useDiffWorker";
+import { withBasePath } from "./lib/basePath";
 import { AspectMode, ImageDimensions, ViewMode, renderDiffView } from "./lib/diffTypes";
 
 export default function Home() {
@@ -134,8 +136,13 @@ export default function Home() {
     clearResult();
     setError(null);
     showNotice("Loaded sample oak-desk comparison pair. Click Run Comparison to inspect.", 3200);
-    loadFromUrl("/examples/before.jpg", true);
-    loadFromUrl("/examples/after.jpg", false);
+    loadFromUrl(withBasePath("/examples/before.jpg"), true);
+    loadFromUrl(withBasePath("/examples/after.jpg"), false);
+  };
+
+  const handleTrySampleFromShowcase = () => {
+    handleLoadExamples();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Swap Before <-> After images
@@ -281,6 +288,8 @@ export default function Home() {
             />
           </section>
         )}
+
+        <ShowcaseSection onTrySample={handleTrySampleFromShowcase} />
       </main>
 
       <ToastStack

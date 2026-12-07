@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withBasePath } from "../lib/basePath";
 import { AspectMode, DiffBox, DiffResult } from "../lib/diffTypes";
 
 export type WorkerStatus = "loading" | "ready" | "error";
@@ -73,7 +74,7 @@ export function useDiffWorker({ onError }: UseDiffWorkerOptions) {
     setWorkerStatus("loading");
     onErrorRef.current(null);
 
-    const worker = new Worker("/workers/opencv-diff.worker.js");
+    const worker = new Worker(withBasePath("/workers/opencv-diff.worker.js"));
     workerRef.current = worker;
 
     worker.onmessage = (event: MessageEvent<WorkerMessage>) => {

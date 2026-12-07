@@ -2,6 +2,7 @@
 
 import React from "react";
 import NextImage from "next/image";
+import { withBasePath } from "../lib/basePath";
 
 interface HeaderBarProps {
   anyImageLoaded: boolean;
@@ -20,7 +21,7 @@ export default function HeaderBar({
     <header className="sticky top-0 z-50 backdrop-blur-md bg-white/85 border-b border-zinc-200/80 py-4 px-6 md:px-12 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         <NextImage
-          src="/logo.svg"
+          src={withBasePath("/logo.svg")}
           alt="Visual Diff logo"
           width={48}
           height={32}
@@ -30,6 +31,22 @@ export default function HeaderBar({
         <span className="font-extrabold text-xl tracking-tight text-black font-sans">
           VISUAL DIFF
         </span>
+        <nav className="hidden md:flex items-center gap-4 ml-4 text-xs font-medium text-zinc-500">
+          <a href="#overview" className="hover:text-black transition-colors">
+            Overview
+          </a>
+          <a href="#screenshots" className="hover:text-black transition-colors">
+            Screenshots
+          </a>
+          <a
+            href="https://github.com/victorbalaban/visual-diff-detector"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-black transition-colors"
+          >
+            GitHub
+          </a>
+        </nav>
       </div>
 
       <div className="flex items-center gap-2">
