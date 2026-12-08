@@ -302,8 +302,8 @@ export default function Home() {
       />
 
       <footer className="py-6 px-6 md:px-12 border-t border-zinc-200 bg-white text-xs text-zinc-500">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-center sm:text-left">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-center md:text-left">
             <svg
               className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0"
               fill="none"
@@ -322,41 +322,55 @@ export default function Home() {
               Your images never leave your device — zero uploads, zero tracking, 100% local in WebAssembly.
             </span>
           </p>
-          <nav className="flex items-center gap-4 font-medium" aria-label="Footer links">
-            <a
-              href="https://github.com/victorbalaban/visual-diff-detector"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-black transition-colors"
-            >
-              GitHub
-            </a>
-            <span className="text-zinc-300" aria-hidden="true">·</span>
-            <a
-              href="https://github.com/victorbalaban/visual-diff-detector/blob/main/LICENSE"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-black transition-colors"
-            >
-              MIT License
-            </a>
-            <span className="text-zinc-300" aria-hidden="true">·</span>
-            <a
-              href="https://github.com/victorbalaban/visual-diff-detector/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-black transition-colors"
-            >
-              Report Issue
-            </a>
-            <span className="text-zinc-300" aria-hidden="true">·</span>
-            <a
-              href={withBasePath("/llms.txt")}
-              className="hover:text-black transition-colors font-mono"
-            >
-              llms.txt
-            </a>
-          </nav>
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-4 gap-y-2">
+            <span>
+              Built by{" "}
+              <a
+                href="https://github.com/victorbalaban"
+                target="_blank"
+                rel="author me noopener noreferrer"
+                className="font-medium text-zinc-700 hover:text-black underline underline-offset-2 transition-colors"
+              >
+                Victor Balaban
+              </a>
+            </span>
+            <span className="hidden sm:inline text-zinc-300" aria-hidden="true">·</span>
+            <nav className="flex flex-wrap items-center justify-center gap-4 font-medium" aria-label="Footer links">
+              <a
+                href="https://github.com/victorbalaban/visual-diff-detector"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-black transition-colors"
+              >
+                GitHub
+              </a>
+              <span className="text-zinc-300" aria-hidden="true">·</span>
+              <a
+                href="https://github.com/victorbalaban/visual-diff-detector/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-black transition-colors"
+              >
+                MIT License
+              </a>
+              <span className="text-zinc-300" aria-hidden="true">·</span>
+              <a
+                href="https://github.com/victorbalaban/visual-diff-detector/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-black transition-colors"
+              >
+                Report Issue
+              </a>
+              <span className="text-zinc-300" aria-hidden="true">·</span>
+              <a
+                href={withBasePath("/llms.txt")}
+                className="hover:text-black transition-colors font-mono"
+              >
+                llms.txt
+              </a>
+            </nav>
+          </div>
         </div>
       </footer>
     </div>

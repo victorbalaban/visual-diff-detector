@@ -15,6 +15,9 @@ const geistMono = Geist_Mono({
 
 const SITE_URL = "https://victorbalaban.github.io/visual-diff-detector/";
 const REPO_URL = "https://github.com/victorbalaban/visual-diff-detector";
+const AUTHOR_NAME = "Victor Balaban";
+const AUTHOR_GITHUB_URL = "https://github.com/victorbalaban";
+const AUTHOR_LINKEDIN_URL = "https://www.linkedin.com/in/victor-balaban/";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -36,8 +39,9 @@ export const metadata: Metadata = {
     "heatmap diff",
     "before after slider",
   ],
-  authors: [{ name: "Victor Balaban", url: "https://github.com/victorbalaban" }],
-  creator: "Victor Balaban",
+  authors: [{ name: AUTHOR_NAME, url: AUTHOR_GITHUB_URL }],
+  creator: AUTHOR_NAME,
+  publisher: AUTHOR_NAME,
   category: "DeveloperApplication",
   alternates: {
     canonical: SITE_URL,
@@ -79,13 +83,24 @@ export const metadata: Metadata = {
       "Compare two images directly in your browser using OpenCV.js WebAssembly inside a Web Worker. Zero uploads, zero tracking.",
     images: [`${SITE_URL}social-preview.png`],
   },
+  verification: {
+    google: "A0jJSRaWKjZbhIbjDhKd7z1AK6Q7kw6GrCW-xPAB90s",
+  },
 };
 
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "Person",
+      "@id": `${AUTHOR_GITHUB_URL}#person`,
+      name: AUTHOR_NAME,
+      url: AUTHOR_GITHUB_URL,
+      sameAs: [AUTHOR_GITHUB_URL, AUTHOR_LINKEDIN_URL],
+    },
+    {
       "@type": "WebApplication",
+      "@id": `${SITE_URL}#app`,
       name: "Visual Diff Detector",
       url: SITE_URL,
       description:
@@ -96,6 +111,9 @@ const structuredData = {
       isAccessibleForFree: true,
       license: "https://opensource.org/licenses/MIT",
       codeRepository: REPO_URL,
+      author: { "@id": `${AUTHOR_GITHUB_URL}#person` },
+      creator: { "@id": `${AUTHOR_GITHUB_URL}#person` },
+      publisher: { "@id": `${AUTHOR_GITHUB_URL}#person` },
       screenshot: `${SITE_URL}showcase/workspace-boxes.png`,
       offers: {
         "@type": "Offer",
@@ -137,7 +155,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
         />
         {children}
       </body>

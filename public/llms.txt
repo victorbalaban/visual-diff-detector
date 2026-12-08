@@ -11,6 +11,12 @@ Visual Diff Detector is an open-source Next.js web application for spotting pixe
 - [Full Technical Reference (llms-full.txt)](https://victorbalaban.github.io/visual-diff-detector/llms-full.txt): Detailed architecture, pipeline parameters, and worker contract for AI agents
 - [MIT License](https://github.com/victorbalaban/visual-diff-detector/blob/main/LICENSE): Open-source licensing terms
 
+## Author
+
+- **Name**: Victor Balaban
+- [GitHub Profile](https://github.com/victorbalaban)
+- [LinkedIn Profile](https://www.linkedin.com/in/victor-balaban/)
+
 ## Core Capabilities
 
 - **Client-Side Privacy**: Uploaded, dropped, or clipboard-pasted (`Cmd+V` / `Ctrl+V`) images are decoded in browser memory and processed in a Web Worker (`public/workers/opencv-diff.worker.js`); no image data leaves the device.

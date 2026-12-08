@@ -4,6 +4,7 @@
 
 - Live URL: https://victorbalaban.github.io/visual-diff-detector/
 - Repository: https://github.com/victorbalaban/visual-diff-detector
+- Author: Victor Balaban ([GitHub](https://github.com/victorbalaban) · [LinkedIn](https://www.linkedin.com/in/victor-balaban/))
 - License: MIT
 
 ## Privacy & Security Architecture
