@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const SITE_URL = "https://victorbalaban.github.io/visual-diff-detector/";
+const SITE_URL = "https://victorbalaban.com/visual-diff-detector/";
 const REPO_URL = "https://github.com/victorbalaban/visual-diff-detector";
 const AUTHOR_NAME = "Victor Balaban";
 const AUTHOR_GITHUB_URL = "https://github.com/victorbalaban";

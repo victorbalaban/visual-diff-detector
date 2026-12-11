@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <a href="https://victorbalaban.github.io/visual-diff-detector/"><strong>Live Demo (GitHub Pages)</strong></a> •
+    <a href="https://victorbalaban.com/visual-diff-detector/"><strong>Live Demo (GitHub Pages)</strong></a> •
     <a href="#screenshots">Screenshots</a> •
     <a href="#getting-started">Getting Started</a> •
     <a href="#example">Example</a> •
@@ -60,7 +60,7 @@ This repository includes [`.github/workflows/pages.yml`](./.github/workflows/pag
 
 1. Push your changes to `main`.
 2. In your GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. The site will be published at `https://victorbalaban.github.io/visual-diff-detector/`.
+3. The site will be published at `https://victorbalaban.com/visual-diff-detector/`.
 
 ## Getting Started
 

@@ -10,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
-    sitemap: "https://victorbalaban.github.io/visual-diff-detector/sitemap.xml",
+    sitemap: "https://victorbalaban.com/visual-diff-detector/sitemap.xml",
   };
 }

@@ -2,7 +2,7 @@
 
 > Open-source, 100% client-side image comparison tool built with Next.js 16 (App Router, static export), TypeScript, Tailwind CSS v4, and OpenCV.js 4.8.0 WebAssembly running inside a dedicated Web Worker.
 
-- Live URL: https://victorbalaban.github.io/visual-diff-detector/
+- Live URL: https://victorbalaban.com/visual-diff-detector/
 - Repository: https://github.com/victorbalaban/visual-diff-detector
 - Author: Victor Balaban ([GitHub](https://github.com/victorbalaban) · [LinkedIn](https://www.linkedin.com/in/victor-balaban/))
 - License: MIT

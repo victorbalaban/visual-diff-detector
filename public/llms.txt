@@ -6,9 +6,9 @@ Visual Diff Detector is an open-source Next.js web application for spotting pixe
 
 ## Live App & Resources
 
-- [Live Web App](https://victorbalaban.github.io/visual-diff-detector/): Interactive browser tool hosted on GitHub Pages
+- [Live Web App](https://victorbalaban.com/visual-diff-detector/): Interactive browser tool hosted on GitHub Pages
 - [GitHub Repository](https://github.com/victorbalaban/visual-diff-detector): Source code, issues, and CI workflows
-- [Full Technical Reference (llms-full.txt)](https://victorbalaban.github.io/visual-diff-detector/llms-full.txt): Detailed architecture, pipeline parameters, and worker contract for AI agents
+- [Full Technical Reference (llms-full.txt)](https://victorbalaban.com/visual-diff-detector/llms-full.txt): Detailed architecture, pipeline parameters, and worker contract for AI agents
 - [MIT License](https://github.com/victorbalaban/visual-diff-detector/blob/main/LICENSE): Open-source licensing terms
 
 ## Author
@@ -26,7 +26,7 @@ Visual Diff Detector is an open-source Next.js web application for spotting pixe
 
 ## Optional
 
-- [Sample Before Image](https://victorbalaban.github.io/visual-diff-detector/examples/before.jpg): Photorealistic desk baseline (`1200x896`)
-- [Sample After Image](https://victorbalaban.github.io/visual-diff-detector/examples/after.jpg): Matching desk scene with 4 added objects of varying sizes (`1200x896`)
+- [Sample Before Image](https://victorbalaban.com/visual-diff-detector/examples/before.jpg): Photorealistic desk baseline (`1200x896`)
+- [Sample After Image](https://victorbalaban.com/visual-diff-detector/examples/after.jpg): Matching desk scene with 4 added objects of varying sizes (`1200x896`)
 - [Contributing Guide](https://github.com/victorbalaban/visual-diff-detector/blob/main/CONTRIBUTING.md): Local setup and OpenCV WASM memory cleanup rules
 - [Security Policy](https://github.com/victorbalaban/visual-diff-detector/blob/main/SECURITY.md): Vulnerability disclosure policy
