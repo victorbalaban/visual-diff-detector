@@ -5,250 +5,223 @@ import NextImage from "next/image";
 import { withBasePath } from "../lib/basePath";
 import { FAQ_ITEMS } from "../lib/faqData";
 
-interface ShowcaseSectionProps {
-  onTrySample: () => void;
-}
-
-const VALUE_PILLARS = [
+const VIEW_MODE_CARDS = [
   {
-    title: "Zero Uploads. 100% Private.",
+    title: "Bounding diff boxes",
     description:
-      "Every pixel stays inside your browser tab. Safe for NDA design mocks, internal dashboards, medical proofs, and proprietary assets.",
-    badge: "Client-Side WASM",
+      "Morphological 5×5 dilation groups nearby pixel deltas into crisp red bounding boxes with region counts.",
+    src: "/showcase/card-boxes.jpg",
+    alt: "Image comparison workspace showing bounding boxes around four added desk objects",
   },
   {
-    title: "Non-Blocking Web Worker",
+    title: "Intensity diff heatmap",
     description:
-      "OpenCV.js WebAssembly runs in a dedicated background thread with zero-copy ArrayBuffer transfers so dragging sliders stays silky smooth.",
-    badge: "~25 ms Diffs",
+      "Amber-to-red per-pixel delta ramp over a dimmed base image reveals subtle lighting and surface changes.",
+    src: "/showcase/card-heatmap.jpg",
+    alt: "Image comparison workspace showing an amber and red intensity heatmap overlay",
   },
   {
-    title: "Smart Aspect & Export",
+    title: "Binary diff mask",
     description:
-      "Detects resolution and aspect-ratio mismatches automatically, lets you choose Fit or Stretch alignment, and exports PNGs in one click.",
-    badge: "4 View Modes",
+      "White-on-black foreground mask after thresholding lets you check noise filtering before contour grouping.",
+    src: "/showcase/card-mask.jpg",
+    alt: "Image comparison workspace showing a binary white-on-black difference mask",
+  },
+  {
+    title: "Split diff curtain",
+    description:
+      "Drag the divider or press Left and Right arrow keys to compare Before and After layers in place.",
+    src: "/showcase/card-split.jpg",
+    alt: "Image comparison workspace showing an interactive split curtain slider across Before and After images",
   },
 ] as const;
 
-const SCREENSHOTS = [
-  {
-    src: "/showcase/workspace-boxes.png",
-    title: "Bounding Boxes & Summary Stats",
-    caption:
-      "Automatically groups changed pixels via morphological dilation and draws crisp bounding boxes with region count and pixel delta metrics.",
-    tag: "Boxes Mode",
-  },
-  {
-    src: "/showcase/mode-heatmap.png",
-    title: "Per-Pixel Intensity Heatmap",
-    caption:
-      "Visualizes subtle lighting shifts and structural additions with a warm amber-to-vermilion intensity ramp over a dimmed base layer.",
-    tag: "Heatmap Mode",
-  },
-  {
-    src: "/showcase/mode-mask.png",
-    title: "Stark Binary Difference Mask",
-    caption:
-      "Inspect the exact thresholded white-on-black foreground mask before contour grouping to fine-tune anti-aliasing noise filtering.",
-    tag: "Mask Mode",
-  },
-  {
-    src: "/showcase/mode-split.png",
-    title: "Interactive Split Curtain Slider",
-    caption:
-      "Scrub across Before and After layers with mouse, touch, or arrow keys to verify subtle differences directly in context.",
-    tag: "Split Slider",
-  },
-] as const;
-
-const USE_CASES = [
-  {
-    title: "Visual QA & UI Regression",
-    detail: "Compare staging vs production screenshots to catch 1px spacing shifts, missing badges, or font rendering regressions.",
-  },
-  {
-    title: "Design & Creative Review",
-    detail: "Verify photo retouches, Figma exports, or packaging revisions without hunting manually for small added or removed elements.",
-  },
-  {
-    title: "Document & Print Proofing",
-    detail: "Spot altered stamps, signatures, or layout discrepancies across sensitive scans without uploading confidential files.",
-  },
-] as const;
-
-const PIPELINE_STEPS = [
-  "Normalize Dimensions",
-  "Grayscale Conversion",
-  "5×5 Gaussian Blur",
-  "Absolute Pixel Diff",
-  "Binary Threshold",
-  "5×5 Dilation",
-  "Contour Bounding Boxes",
-] as const;
-
-export default function ShowcaseSection({ onTrySample }: ShowcaseSectionProps) {
+export default function ShowcaseSection() {
   return (
-    <section
-      id="overview"
-      className="scroll-mt-24 mt-8 pt-12 border-t border-zinc-200 flex flex-col gap-16"
-    >
-      {/* Value Pillars */}
-      <div className="flex flex-col gap-6">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-red-600 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full">
-            Why Visual Diff
-          </span>
-          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-black mt-3">
-            Built for Speed, Privacy, and Precision
-          </h2>
-          <p className="text-sm text-zinc-500 mt-2 leading-relaxed">
-            No sign-ups, no file size paywalls, and no server round-trips—just open the page and inspect pixel differences in milliseconds.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {VALUE_PILLARS.map((item) => (
-            <div
-              key={item.title}
-              className="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm flex flex-col gap-3"
-            >
-              <span className="w-fit text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200">
-                {item.badge}
-              </span>
-              <h3 className="text-base font-bold text-black">{item.title}</h3>
-              <p className="text-xs text-zinc-500 leading-relaxed">{item.description}</p>
+    <>
+      <section className="section g2 bg-dots" id="features" aria-labelledby="features-h">
+        <div className="wrap">
+          <div className="group">
+            <div className="section-head">
+              <h2 id="features-h">
+                Features for visual inspection.{" "}
+                <span className="muted">Boxes, heatmaps, masks, and split curtains.</span>
+              </h2>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Real App Screenshots */}
-      <div id="screenshots" className="scroll-mt-24 flex flex-col gap-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-zinc-500">
-              Visual Modes
-            </span>
-            <h2 className="text-2xl font-extrabold tracking-tight text-black mt-1">
-              Four Ways to Inspect Every Change
-            </h2>
+            <div className="grid">
+              {VIEW_MODE_CARDS.slice(0, 2).map((card) => (
+                <article key={card.title} className="card card--row card--open span-6">
+                  <h3>{card.title}</h3>
+                  <p>{card.description}</p>
+                  <div className="panel panel--flush">
+                    <NextImage
+                      src={withBasePath(card.src)}
+                      alt={card.alt}
+                      width={740}
+                      height={333}
+                      unoptimized
+                      loading="lazy"
+                      className="frame__img"
+                    />
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-          <button
-            onClick={onTrySample}
-            className="w-fit px-4 py-2 rounded-lg text-xs font-semibold bg-black text-white hover:bg-zinc-800 active:scale-95 transition-all shadow-sm cursor-pointer"
-          >
-            Try Sample Pair Live ↑
-          </button>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {SCREENSHOTS.map((shot) => (
-            <figure
-              key={shot.src}
-              className="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm flex flex-col"
-            >
-              <div className="border-b border-zinc-100 bg-zinc-50">
-                <NextImage
-                  src={withBasePath(shot.src)}
-                  alt={shot.title}
-                  width={1280}
-                  height={880}
-                  unoptimized
-                  className="w-full h-auto block"
-                />
-              </div>
-              <figcaption className="p-5 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-black">{shot.title}</h3>
-                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">
-                    {shot.tag}
-                  </span>
+          <div className="grid">
+            {VIEW_MODE_CARDS.slice(2, 4).map((card) => (
+              <article key={card.title} className="card card--row card--open span-6">
+                <h3>{card.title}</h3>
+                <p>{card.description}</p>
+                <div className="panel panel--flush">
+                  <NextImage
+                    src={withBasePath(card.src)}
+                    alt={card.alt}
+                    width={740}
+                    height={333}
+                    unoptimized
+                    loading="lazy"
+                    className="frame__img"
+                  />
                 </div>
-                <p className="text-xs text-zinc-500 leading-relaxed">{shot.caption}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-
-      {/* Use Cases + WASM Pipeline */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm flex flex-col gap-4">
-          <h3 className="text-lg font-extrabold tracking-tight text-black">
-            Where Visual Diff Shines
-          </h3>
-          <div className="flex flex-col gap-4">
-            {USE_CASES.map((uc) => (
-              <div key={uc.title} className="border-l-2 border-red-500 pl-3.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900">
-                  {uc.title}
-                </h4>
-                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{uc.detail}</p>
-              </div>
+              </article>
             ))}
           </div>
         </div>
+      </section>
 
-        <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm flex flex-col justify-between gap-5">
-          <div>
-            <h3 className="text-lg font-extrabold tracking-tight text-black">
-              OpenCV.js WebAssembly Pipeline
-            </h3>
-            <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
-              Every comparison runs deterministically through seven OpenCV matrix stages inside a background Web Worker, freeing all WASM buffers immediately after each run.
-            </p>
-            <ol className="mt-4 flex flex-wrap gap-2">
-              {PIPELINE_STEPS.map((step, idx) => (
-                <li
-                  key={step}
-                  className="text-[11px] font-mono bg-zinc-50 border border-zinc-200 text-zinc-800 px-2.5 py-1 rounded-md flex items-center gap-1.5"
-                >
-                  <span className="text-red-600 font-bold">{idx + 1}.</span>
-                  <span>{step}</span>
+      <section
+        className="section ground-surface"
+        id="pipeline"
+        data-moment="iris-opens"
+        data-moment-opts='{"from": "base"}'
+        aria-labelledby="pipeline-h"
+      >
+        <div className="wrap">
+          <div className="grid">
+            <div className="span-5">
+              <div className="section-head">
+                <h2 id="pipeline-h">OpenCV.js WebAssembly pipeline</h2>
+                <p>
+                  Image buffers transfer to a dedicated Web Worker with zero copy, pass through
+                  seven OpenCV matrix stages, and free every cv.Mat allocation in finally.
+                </p>
+              </div>
+              <ul className="vd-pipeline-facts">
+                <li>
+                  <span>Noise filter</span>
+                  <span>5×5 Gaussian blur</span>
                 </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="pt-4 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs text-zinc-500">
-              Open source under the <strong className="text-zinc-800">MIT License</strong>.
-            </span>
-            <a
-              href="https://github.com/victorbalaban/visual-diff-detector"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white hover:bg-black transition-colors"
-            >
-              View on GitHub →
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Lightweight FAQ */}
-      <div id="faq" className="scroll-mt-24 flex flex-col gap-6">
-        <div>
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-zinc-500">
-            FAQ
-          </span>
-          <h2 className="text-2xl font-extrabold tracking-tight text-black mt-1">
-            Quick Answers
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {FAQ_ITEMS.map((item) => (
-            <div
-              key={item.question}
-              className="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm"
-            >
-              <h3 className="text-sm font-bold text-black">{item.question}</h3>
-              <p className="text-xs text-zinc-500 leading-relaxed mt-2">{item.answer}</p>
+                <li>
+                  <span>Region grouping</span>
+                  <span>5×5 dilation + RETR_EXTERNAL</span>
+                </li>
+                <li>
+                  <span>Minimum box area</span>
+                  <span>0.5 × sensitivity^1.5 px²</span>
+                </li>
+                <li>
+                  <span>WASM heap cleanup</span>
+                  <span>Mat.delete() in finally</span>
+                </li>
+              </ul>
+              <a
+                className="link"
+                href="https://github.com/victorbalaban/visual-diff-detector/blob/main/public/workers/opencv-diff.worker.js"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read worker source on GitHub
+              </a>
             </div>
-          ))}
+
+            <div className="frame frame--split frame--lit span-6 start-7">
+              <div className="stage stage--fade-br">
+                <div
+                  className="at-corner to-edge"
+                  style={{ "--ax": "40px", "--ay": "44px" } as React.CSSProperties}
+                >
+                  <div className="ui ui-panel ui-code" data-ui="code">
+                    <div className="ui-code__tabs">
+                      <span className="ui-code__tab is-on">
+                        <i className="ui-code__lang">JS</i>opencv-diff.worker.js
+                      </span>
+                      <span className="ui-spacer" />
+                      <span className="ui-chip ui-chip--plain ui-code__chip">7 stages</span>
+                    </div>
+                    <pre className="ui-code__pre">
+                      <code>
+                        <span className="ui-code__ln" data-n="168">
+                          <span className="f">cv.cvtColor</span>(beforeMat, grayBefore, cv.COLOR_RGBA2GRAY);
+                        </span>
+                        <span className="ui-code__ln" data-n="175">
+                          <span className="f">cv.GaussianBlur</span>(grayBefore, blurredBefore, ksize, <span className="n">0</span>, <span className="n">0</span>);
+                        </span>
+                        <span className="ui-code__ln is-mark" data-n="180">
+                          <span className="f">cv.absdiff</span>(blurredBefore, blurredAfter, diffMat);
+                        </span>
+                        <span className="ui-code__ln" data-n="184">
+                          <span className="f">cv.threshold</span>(diffMat, thresholdedMat, sensitivity, <span className="n">255</span>, cv.THRESH_BINARY);
+                        </span>
+                        <span className="ui-code__ln" data-n="197">
+                          <span className="f">cv.dilate</span>(thresholdedMat, dilatedMat, dilationKernel);
+                        </span>
+                        <span className="ui-code__ln" data-n="210">
+                          <span className="f">cv.findContours</span>(dilatedMat, contours, hierarchy, cv.RETR_EXTERNAL);
+                        </span>
+                        <span className="ui-code__ln" data-n="212">
+                          <span className="k">const</span> minArea = Math.<span className="f">pow</span>(sensitivity, <span className="n">1.5</span>) * <span className="n">0.5</span>;
+                        </span>
+                        <span className="ui-code__ln" data-n="280">
+                          <span className="c">{"// finally: delete every cv.Mat & MatVector"}</span>
+                        </span>
+                      </code>
+                    </pre>
+                    <div className="ui-code__hint">
+                      <span className="ui-dot" />
+                      <span>Zero-copy ArrayBuffer transfer; WASM mats freed every run.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section className="section bg-dusk" id="faq" aria-labelledby="faq-h">
+        <div className="wrap">
+          <div className="grid">
+            <div className="span-5">
+              <div className="section-head">
+                <h2 id="faq-h">Questions on local diffing</h2>
+                <p>
+                  Details on browser-only execution, image formats, sensitivity scaling, and layout
+                  shifts.
+                </p>
+              </div>
+              <a
+                className="link"
+                href="https://github.com/victorbalaban/visual-diff-detector/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Report an issue on GitHub
+              </a>
+            </div>
+
+            <div className="faq span-6 start-7">
+              {FAQ_ITEMS.map((item) => (
+                <div key={item.question} className="faq__item">
+                  <h3>{item.question}</h3>
+                  <p>{item.answer}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

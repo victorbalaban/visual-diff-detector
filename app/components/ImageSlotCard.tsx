@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ChangeEvent, DragEvent, useEffect, useRef, useState } from "react";
+import React, { ChangeEvent, DragEvent, useEffect, useId, useRef, useState } from "react";
 import { DiffResult, ImageDimensions, ViewMode, renderDiffView } from "../lib/diffTypes";
 
 interface ImageSlotCardProps {
@@ -24,6 +24,7 @@ export default function ImageSlotCard({
 }: ImageSlotCardProps) {
   const [isDragging, setIsDragging] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const inputId = useId();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -69,81 +70,66 @@ export default function ImageSlotCard({
   };
 
   const hasDiffDot = Boolean(diffResult && diffResult.boxes.length > 0);
-  const headingText = diffResult ? `${slotLabel} Image (${viewMode})` : `${slotLabel} Image`;
+  const headingText = diffResult ? `${slotLabel} image (${viewMode})` : `${slotLabel} image`;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between px-1">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 flex items-center gap-2">
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${hasDiffDot ? "bg-red-500" : "bg-zinc-400"}`}
-          />
+    <div className="vd-slot">
+      <div className="vd-slot__head">
+        <span className="vd-slot__title">
+          <span className={`vd-slot__dot${hasDiffDot ? " is-diff" : ""}`} aria-hidden="true" />
           {headingText}
-        </h3>
-        {dimensions && (
-          <span className="text-[11px] font-mono text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-200/50">
-            {dimensions.width} × {dimensions.height} px
-          </span>
-        )}
+        </span>
+        <div className="vd-slot__meta">
+          {dimensions && (
+            <span className="vd-slot__dims">
+              {dimensions.width} × {dimensions.height} px
+            </span>
+          )}
+          {image && (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="btn btn--secondary vd-slot__change"
+              title={`Replace ${slotLabel} image`}
+            >
+              Replace
+            </button>
+          )}
+        </div>
       </div>
 
       <div
-        className={`relative min-h-[340px] md:min-h-[420px] rounded-xl border transition-all flex items-center justify-center bg-white overflow-hidden group ${
-          !image
-            ? isDragging
-              ? "border-black bg-zinc-50/50"
-              : "border-zinc-200 hover:border-zinc-300"
-            : "border-zinc-200 shadow-sm"
-        }`}
+        className={`vd-slot__body${isDragging ? " is-dragging" : ""}`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
+        <input
+          ref={inputRef}
+          id={inputId}
+          type="file"
+          accept="image/*"
+          onChange={handleChange}
+          hidden
+        />
+
         {!image ? (
-          <div className="flex flex-col items-center justify-center p-8 text-center w-full h-full relative cursor-pointer hover:bg-zinc-50/30 transition-colors">
-            <input
-              ref={inputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleChange}
-              className="absolute inset-0 opacity-0 cursor-pointer z-20"
-            />
-            <div className="p-3.5 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-400 group-hover:text-black group-hover:border-zinc-300 group-hover:bg-zinc-100/50 transition-all mb-4">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-            </div>
-            <p className="text-sm font-medium text-zinc-800">Upload &quot;{slotLabel}&quot; Image</p>
-            <p className="text-xs text-zinc-400 mt-1 font-normal">
-              Drag &amp; drop, click to browse, or paste (⌘V / Ctrl+V)
-            </p>
+          <div className="vd-drop-empty">
+            <button
+              type="button"
+              className="btn btn--secondary vd-slot__btn"
+              onClick={() => inputRef.current?.click()}
+            >
+              Choose {slotLabel} image
+            </button>
+            <p>Drop PNG, JPEG, WebP, or paste from clipboard (Cmd+V / Ctrl+V).</p>
           </div>
         ) : (
-          <div className="relative w-full h-full flex items-center justify-center p-4">
-            <canvas
-              ref={canvasRef}
-              className="max-w-full max-h-[380px] md:max-h-[420px] object-contain rounded border border-zinc-100 shadow-sm"
-            />
-            <button
-              onClick={() => inputRef.current?.click()}
-              className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm hover:bg-white text-zinc-700 hover:text-black border border-zinc-200 hover:border-zinc-300 px-3 py-1.5 rounded-md shadow-sm active:scale-95 transition-all z-30 flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
-              title={`Change ${slotLabel} Image`}
-            >
-              <span>Change</span>
-            </button>
-            <input
-              ref={inputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleChange}
-              className="hidden"
-            />
-          </div>
+          <canvas
+            ref={canvasRef}
+            className="vd-slot__canvas"
+            aria-label={`${slotLabel} image preview`}
+          />
         )}
       </div>
     </div>

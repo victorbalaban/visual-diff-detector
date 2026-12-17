@@ -9,6 +9,7 @@ interface DiffControlsProps {
   liveUpdate: boolean;
   workerStatus: WorkerStatus;
   bothImagesLoaded: boolean;
+  anyImageLoaded: boolean;
   comparing: boolean;
   diffResult: DiffResult | null;
   viewMode: ViewMode;
@@ -16,6 +17,9 @@ interface DiffControlsProps {
   onLiveUpdateChange: (enabled: boolean) => void;
   onCompare: () => void;
   onRetryWorker: () => void;
+  onLoadExamples: () => void;
+  onSwap: () => void;
+  onReset: () => void;
   onDownload: () => void;
   onViewModeChange: (mode: ViewMode) => void;
 }
@@ -32,6 +36,7 @@ export default function DiffControls({
   liveUpdate,
   workerStatus,
   bothImagesLoaded,
+  anyImageLoaded,
   comparing,
   diffResult,
   viewMode,
@@ -39,6 +44,9 @@ export default function DiffControls({
   onLiveUpdateChange,
   onCompare,
   onRetryWorker,
+  onLoadExamples,
+  onSwap,
+  onReset,
   onDownload,
   onViewModeChange,
 }: DiffControlsProps) {
@@ -48,29 +56,25 @@ export default function DiffControls({
       : "0.00";
 
   return (
-    <section className="bg-white border border-zinc-200 rounded-xl p-5 md:p-6 shadow-sm flex flex-col gap-5">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex-grow max-w-lg">
-          <div className="flex justify-between items-center mb-2">
-            <label
-              htmlFor="sensitivity"
-              className="text-xs font-semibold uppercase tracking-wider text-zinc-500 flex items-center gap-2"
-            >
-              Sensitivity Threshold
+    <>
+      <div className="vd-toolbar">
+        <div className="vd-slider-group">
+          <div className="vd-slider-top">
+            <label htmlFor="sensitivity" className="vd-label">
+              Sensitivity threshold
             </label>
-            <div className="flex items-center gap-2">
-              <label className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 cursor-pointer select-none">
+            <div className="vd-slider-meta">
+              <label htmlFor="live-update" className="vd-check-label">
                 <input
+                  id="live-update"
                   type="checkbox"
                   checked={liveUpdate}
                   onChange={(e) => onLiveUpdateChange(e.target.checked)}
-                  className="accent-black rounded cursor-pointer"
+                  className="vd-check-input"
                 />
                 Live
               </label>
-              <span className="px-2 py-0.5 rounded bg-zinc-100 text-black border border-zinc-200 text-xs font-mono font-bold">
-                {sensitivity}%
-              </span>
+              <span className="vd-mono-chip">{sensitivity}%</span>
             </div>
           </div>
           <input
@@ -80,131 +84,107 @@ export default function DiffControls({
             max="100"
             value={sensitivity}
             onChange={(e) => onSensitivityChange(parseInt(e.target.value, 10))}
-            className="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-black"
+            className="vd-range"
           />
-          <div className="flex justify-between text-[10px] text-zinc-400 font-medium tracking-wide uppercase mt-1.5">
-            <span>High Detail (1)</span>
-            <span>Less Noise (100)</span>
+          <div className="vd-range-scale">
+            <span>High detail (1)</span>
+            <span>Less noise (100)</span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {workerStatus === "error" ? (
+        <div className="vd-toolbar-actions">
+          <button type="button" className="btn btn--secondary" onClick={onLoadExamples}>
+            Load sample
+          </button>
+
+          {anyImageLoaded && (
             <button
-              onClick={onRetryWorker}
-              className="px-5 py-2.5 rounded-lg font-medium text-sm bg-rose-600 text-white hover:bg-rose-700 active:scale-98 transition-all cursor-pointer"
+              type="button"
+              className="btn btn--secondary"
+              onClick={onSwap}
+              title="Swap Before and After images"
             >
-              Retry OpenCV.js Load
+              Swap
+            </button>
+          )}
+
+          {anyImageLoaded && (
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={onReset}
+              title="Clear loaded images"
+            >
+              Reset
+            </button>
+          )}
+
+          {workerStatus === "error" ? (
+            <button type="button" onClick={onRetryWorker} className="btn btn--primary">
+              Retry OpenCV.js
             </button>
           ) : (
             <button
+              type="button"
               disabled={workerStatus !== "ready" || !bothImagesLoaded || comparing}
               onClick={onCompare}
-              className={`px-6 py-2.5 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-all ${
-                workerStatus === "ready" && bothImagesLoaded && !comparing
-                  ? "bg-black text-white hover:bg-zinc-800 shadow-sm hover:shadow active:scale-98 cursor-pointer"
-                  : "bg-zinc-50 border border-zinc-200 text-zinc-400 cursor-not-allowed"
-              }`}
+              className="btn btn--primary"
             >
-              {workerStatus === "loading" ? (
-                <>
-                  <svg className="animate-spin h-4 w-4 text-zinc-400" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    />
-                  </svg>
-                  <span>Loading OpenCV Worker...</span>
-                </>
-              ) : comparing ? (
-                <>
-                  <svg className="animate-spin h-4 w-4 text-zinc-400" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    />
-                  </svg>
-                  <span>Comparing...</span>
-                </>
-              ) : (
-                <>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
-                    />
-                  </svg>
-                  <span>Run Comparison</span>
-                </>
-              )}
+              {workerStatus === "loading"
+                ? "Loading worker..."
+                : comparing
+                  ? "Comparing..."
+                  : "Compute diff"}
             </button>
           )}
 
           {diffResult && (
             <button
+              type="button"
               onClick={onDownload}
-              title="Download current diff output as PNG"
-              className="px-4 py-2.5 rounded-lg font-medium text-sm bg-white border border-zinc-200 text-zinc-700 hover:text-black hover:border-zinc-300 active:scale-98 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+              className="btn btn--secondary"
+              title="Download active diff output as PNG"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                />
-              </svg>
-              <span>Export PNG</span>
+              Export PNG
             </button>
           )}
         </div>
       </div>
 
       {diffResult && (
-        <div className="pt-4 border-t border-zinc-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5 bg-zinc-100 p-1 rounded-lg w-fit">
+        <div className="vd-subbar">
+          <div className="vd-tabs" role="tablist" aria-label="Diff view modes">
             {VIEW_TABS.map((tab) => (
               <button
                 key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={viewMode === tab.id}
                 onClick={() => onViewModeChange(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                  viewMode === tab.id
-                    ? "bg-white text-black shadow-sm"
-                    : "text-zinc-500 hover:text-black"
-                }`}
+                className={`vd-tab${viewMode === tab.id ? " is-active" : ""}`}
               >
                 {tab.label}
               </button>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="vd-metrics">
             <span
-              className={`px-2.5 py-1 rounded-md font-semibold border ${
-                diffResult.boxes.length === 0
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-red-50 text-red-700 border-red-200"
+              className={`vd-metric ${
+                diffResult.boxes.length === 0 ? "vd-metric--ok" : "vd-metric--alert"
               }`}
             >
               {diffResult.boxes.length === 0
                 ? "No regions detected"
-                : `${diffResult.boxes.length} ${diffResult.boxes.length === 1 ? "region" : "regions"} detected`}
+                : `${diffResult.boxes.length} ${diffResult.boxes.length === 1 ? "region" : "regions"}`}
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-700 border border-zinc-200/80 font-mono">
-              {changedPct}% changed ({diffResult.changedPixels.toLocaleString()} px)
+            <span className="vd-metric">
+              {changedPct}% ({diffResult.changedPixels.toLocaleString()} px)
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-700 border border-zinc-200/80 font-mono">
-              {diffResult.durationMs.toFixed(1)} ms (Worker)
-            </span>
+            <span className="vd-metric">{diffResult.durationMs.toFixed(1)} ms</span>
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

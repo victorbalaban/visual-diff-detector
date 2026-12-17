@@ -48,11 +48,11 @@ Click **"Load Example Images"** in the app header or drag and drop your own PNG,
 
 | Bounding Boxes (`Boxes`) | Intensity Heatmap (`Heatmap`) |
 | :---: | :---: |
-| <img src="./public/showcase/workspace-boxes.png" alt="Bounding Boxes view" width="420" /> | <img src="./public/showcase/mode-heatmap.png" alt="Heatmap view" width="420" /> |
+| <img src="./public/showcase/card-boxes.jpg" alt="Bounding Boxes view" width="420" /> | <img src="./public/showcase/card-heatmap.jpg" alt="Heatmap view" width="420" /> |
 
 | Binary Mask (`Mask`) | Split Curtain (`Split Slider`) |
 | :---: | :---: |
-| <img src="./public/showcase/mode-mask.png" alt="Binary Mask view" width="420" /> | <img src="./public/showcase/mode-split.png" alt="Split Slider view" width="420" /> |
+| <img src="./public/showcase/card-mask.jpg" alt="Binary Mask view" width="420" /> | <img src="./public/showcase/card-split.jpg" alt="Split Slider view" width="420" /> |
 
 ## Deployment (GitHub Pages)
 

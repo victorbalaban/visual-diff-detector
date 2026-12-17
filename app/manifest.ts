@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Compare two images directly in your browser using OpenCV.js WebAssembly inside a Web Worker. Zero uploads, zero tracking.",
     start_url: `${basePath}/`,
     display: "standalone",
-    background_color: "#fafafa",
-    theme_color: "#111111",
+    background_color: "#18191b",
+    theme_color: "#18191b",
     icons: [
       {
         src: `${basePath}/logo.svg`,

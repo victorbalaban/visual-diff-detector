@@ -1,17 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import KitBoot from "./components/KitBoot";
+import { withBasePath } from "./lib/basePath";
 import { FAQ_ITEMS } from "./lib/faqData";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 const SITE_URL = "https://victorbalaban.com/visual-diff-detector/";
 const REPO_URL = "https://github.com/victorbalaban/visual-diff-detector";
@@ -22,12 +13,12 @@ const AUTHOR_LINKEDIN_URL = "https://www.linkedin.com/in/victor-balaban/";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Visual Diff — Compare Images Instantly in Your Browser",
+    default: "Visual Diff: Pixel-level image comparison in your browser",
     template: "%s | Visual Diff",
   },
   description:
-    "Upload, drop, or paste two images to compute pixel-level differences on the fly. 100% client-side OpenCV.js WebAssembly inside a Web Worker—zero uploads, zero tracking.",
-  applicationName: "Visual Diff Detector",
+    "Upload, drop, or paste two images to detect pixel differences locally via OpenCV.js 4.8.0 WebAssembly in a Web Worker with zero uploads.",
+  applicationName: "Visual Diff",
   keywords: [
     "visual diff",
     "image comparison",
@@ -60,11 +51,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Visual Diff — Compare Images Instantly",
+    title: "Visual Diff: Pixel-level image comparison in your browser",
     description:
-      "Zero uploads, zero tracking. Compute pixel-level image differences in milliseconds inside your browser via WebAssembly.",
+      "Compute bounding boxes, intensity heatmaps, binary masks, and split sliders locally inside a Web Worker via OpenCV.js WebAssembly.",
     url: SITE_URL,
-    siteName: "Visual Diff Detector",
+    siteName: "Visual Diff",
     locale: "en_US",
     type: "website",
     images: [
@@ -78,9 +69,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Visual Diff — Compare Images Instantly",
+    title: "Visual Diff: Pixel-level image comparison in your browser",
     description:
-      "Compare two images directly in your browser using OpenCV.js WebAssembly inside a Web Worker. Zero uploads, zero tracking.",
+      "Compare two images locally using OpenCV.js 4.8.0 WebAssembly inside a Web Worker. Zero uploads, zero tracking.",
     images: [`${SITE_URL}social-preview.png`],
   },
   verification: {
@@ -142,6 +133,22 @@ const structuredData = {
   ],
 };
 
+const ROOT_THEME_CSS = `
+:root {
+  --p-bg: #18191b; --p-surface: #222427; --p-ink: #eff0f1; --p-muted: #9c9ea3;
+  --p-accent: #ff4a1f; --p-accent-ink: #18191b; --p-action: #ff4a1f; --p-action-ink: #18191b;
+  --p-inv-bg: #eff0f1; --p-inv-surface: #dedfe0; --p-inv-ink: #18191b; --p-inv-muted: #5b5c5e;
+  --p-inv-accent: #18191b; --p-inv-accent-ink: #eff0f1; --p-inv-action: #18191b; --p-inv-action-ink: #eff0f1;
+  --font-display: "Chivo", system-ui, sans-serif;
+  --font-text: "Chivo", system-ui, sans-serif;
+  --font-mono: "Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.96;
+}
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -150,9 +157,46 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-type="software"
+      data-radius="sharp"
+      data-ground="sky"
+      data-buttons="pill"
+      data-motion=""
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <head>
+        <meta name="theme-color" content="#18191b" />
+        <meta name="site-kind" content="software" />
+        <meta name="page-type" content="software" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Chivo:wght@400..700&family=Chivo+Mono:wght@400..500&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="stylesheet" href={withBasePath("/assets/system.css")} />
+        <link rel="stylesheet" href={withBasePath("/assets/ui/cards.css")} />
+        <link rel="stylesheet" href={withBasePath("/assets/motion/motion.css")} />
+        <link rel="stylesheet" href={withBasePath("/assets/backgrounds/backgrounds.css")} />
+        <link rel="stylesheet" href={withBasePath("/assets/layout/layout.css")} />
+        <link rel="stylesheet" href={withBasePath("/assets/ui/base.css")} />
+        <link rel="stylesheet" href={withBasePath("/assets/ui/code/fragment.css")} />
+        <link rel="stylesheet" href={withBasePath("/assets/moments/iris-opens/moment.css")} />
+        <style dangerouslySetInnerHTML={{ __html: ROOT_THEME_CSS }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('m-enter','mo-js');setTimeout(()=>{document.documentElement.classList.add('m-enter-done')},700);setTimeout(()=>{document.documentElement.classList.add('mo-safe')},2500);",
+          }}
+        />
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src={withBasePath("/assets/backgrounds/backgrounds.js")} />
+        <link rel="modulepreload" href={withBasePath("/assets/moments/moments.js")} />
+        <link rel="modulepreload" href={withBasePath("/assets/moments/lib.js")} />
+        <link rel="modulepreload" href={withBasePath("/assets/moments/iris-opens/moment.js")} />
+      </head>
+      <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -160,6 +204,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <KitBoot />
       </body>
     </html>
   );
