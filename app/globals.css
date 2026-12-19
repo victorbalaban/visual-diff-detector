@@ -92,18 +92,49 @@
   font-size: 18px;
 }
 
+/* Content-sized sections with capped hero height so large monitors don't add empty viewport gaps */
+html {
+  scroll-padding-top: var(--nav);
+}
+
+@media (min-width: 1024px) {
+  main > .hero.hero--collage {
+    height: clamp(640px, 100svh, 820px);
+  }
+}
+
+#workspace,
+#features,
+#pipeline,
+#faq,
+footer.closing#contact {
+  height: auto;
+  min-height: 0;
+  --g-screen: 0px;
+  padding-block: clamp(56px, 5vw, 80px);
+}
+
+#workspace > .wrap,
+#features > .wrap,
+#pipeline > .wrap,
+#faq > .wrap,
+footer.closing#contact > .wrap {
+  height: auto;
+}
+
+#features.g2 > .wrap {
+  grid-template-rows: auto auto;
+  row-gap: var(--s-7);
+}
+
 /* Section 2: Interactive Diff Workbench */
 #workspace {
   display: flex;
   flex-direction: column;
-  height: auto;
-  min-height: 100vh;
-  min-height: 100svh;
 }
 
 #workspace > .wrap {
   flex: 1 0 auto;
-  height: auto;
 }
 
 .vd-app {
